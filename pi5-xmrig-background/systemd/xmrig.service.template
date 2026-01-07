@@ -1,0 +1,22 @@
+[Unit]
+Description=XMRig (Pi 5 background runner)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@PROJECT_DIR@
+
+# Keep secrets out of the unit; put them in the env file:
+EnvironmentFile=/etc/xmrig.env
+
+ExecStart=/usr/bin/env bash @PROJECT_DIR@/scripts/start.sh --foreground --env-file /etc/xmrig.env
+ExecStop=/usr/bin/env bash @PROJECT_DIR@/scripts/stop.sh --env-file /etc/xmrig.env
+
+Restart=on-failure
+RestartSec=5
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

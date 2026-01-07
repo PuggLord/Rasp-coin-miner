@@ -1,0 +1,17 @@
+/.env
+/*.env
+!/config/xmrig.env.example
+
+/logs/
+/run/
+*.pid
+
+# binaries / build artifacts
+/xmrig
+/build/
+**/build/
+**/*.o
+**/*.a
+**/*.so
+**/*.dylib
+**/*.exe
