@@ -1,0 +1,19 @@
+# Environment variables (secrets)
+.env
+*.env
+!config/xmrig.env.example
+
+# Logs
+logs/
+*.log
+
+# Runtime files (PID, etc.)
+run/
+
+# Build artifacts (if any)
+build/
+dist/
+
+# System files
+.DS_Store
+Thumbs.db
