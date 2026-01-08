@@ -1,1 +1,30 @@
+# Beginner Instructions: Monero Mining on Raspberry Pi 5
 
+This guide walks you through running **XMRig on a Raspberry Pi 5** in the simplest way possible. You do not need prior mining experience.
+
+## 1. What This Project Is
+
+This project shows how to use a Raspberry Pi 5 to mine **Monero (XMR)** using the CPU miner **XMRig**.
+
+This is for learning purposes only, not to make money.
+
+You will learn:
+- How to install and build software on Linux
+- How background processes work
+- Why memory-heavy programs can crash
+- How to diagnose and fix those crashes
+
+## 2. What You Need Before Starting
+
+You need:
+- A Raspberry Pi 5
+- Raspberry Pi OS (64-bit)
+- Internet access
+- Terminal access (SSH or local)
+- A Monero wallet address (you can add this later)
+
+## 3. Step 1: Update the System
+
+```bash
+sudo apt update
+sudo apt full-upgrade -y
