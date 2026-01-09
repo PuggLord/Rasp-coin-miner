@@ -1,1 +1,186 @@
+============================================================
+Raspberry Pi 5 XMRig Background Setup — Beginner Instructions
+============================================================
 
+PURPOSE
+-------
+This file contains step-by-step instructions for running XMRig
+on a Raspberry Pi 5 in a stable way for LEARNING purposes.
+
+This project is NOT about making money.
+A Raspberry Pi will not mine profitably.
+
+What you will learn:
+- How to build software from source on Linux
+- How to run long-running background processes
+- Why memory-heavy programs crash
+- How to debug and fix real system failures (OOM killer)
+
+------------------------------------------------------------
+
+REQUIREMENTS
+------------
+You need:
+- Raspberry Pi 5 (8GB recommended)
+- Raspberry Pi OS (64-bit)
+- Internet connection
+- Terminal or SSH access
+- A Monero (XMR) wallet address
+
+------------------------------------------------------------
+
+STEP 1 — UPDATE THE SYSTEM
+--------------------------
+Always update first to avoid build errors.
+
+Run:
+sudo apt update
+sudo apt full-upgrade -y
+
+Why:
+Outdated packages can cause compile failures or crashes.
+
+------------------------------------------------------------
+
+STEP 2 — INSTALL REQUIRED PACKAGES
+----------------------------------
+Install tools required to build XMRig.
+
+Run:
+sudo apt install -y git build-essential cmake libuv1-dev libssl-dev libhwloc-dev
+
+What these do:
+- git              → downloads source code
+- build-essential  → compiler and linker
+- cmake            → build configuration
+- libraries        → required by XMRig
+
+------------------------------------------------------------
+
+STEP 3 — DOWNLOAD AND BUILD XMRIG
+---------------------------------
+Download XMRig from the official source and compile it.
+
+Run:
+cd ~
+git clone https://github.com/xmrig/xmrig.git
+cd xmrig
+mkdir build
+cd build
+cmake ..
+make -j$(nproc)
+
+This may take several minutes.
+
+------------------------------------------------------------
+
+STEP 4 — IMPORTANT: WHY XMRIG CRASHES ON RASPBERRY PI 5
+------------------------------------------------------
+By default, XMRig enables a memory optimization called NUMA.
+
+On Raspberry Pi 5:
+- Linux reports multiple NUMA nodes
+- XMRig allocates a large dataset PER node
+- Total memory requested exceeds available RAM
+- Linux kills the process using the OOM killer
+
+Symptoms:
+- XMRig suddenly exits
+- "Killed" appears
+- No clear error message
+
+REQUIRED FIX:
+Disable NUMA behavior using this flag:
+
+--randomx-no-numa
+
+This flag is REQUIRED on Raspberry Pi 5.
+
+------------------------------------------------------------
+
+STEP 5 — FIRST TEST RUN (FOREGROUND)
+-----------------------------------
+Run XMRig manually to confirm it works.
+
+Replace YOUR_WALLET_ADDRESS with your real Monero wallet.
+
+Run:
+cd ~/xmrig/build
+./xmrig -o gulf.moneroocean.stream:10128 \
+-u YOUR_WALLET_ADDRESS \
+-p pi5 \
+--randomx-no-numa \
+--threads=3
+
+What success looks like:
+- XMRig stays running
+- Output shows "speed 10s/60s/15m"
+- Hashrate around 100–180 H/s
+- No sudden exit
+
+Stop safely with:
+Ctrl + C
+
+------------------------------------------------------------
+
+STEP 6 — RUN XMRIG IN THE BACKGROUND
+-----------------------------------
+To keep XMRig running after closing the terminal:
+
+Run:
+nohup ./xmrig -o gulf.moneroocean.stream:10128 \
+-u YOUR_WALLET_ADDRESS \
+-p pi5 \
+--randomx-no-numa \
+--threads=3 \
+> xmrig.log 2>&1 &
+
+View logs:
+tail -f xmrig.log
+
+Stop the miner:
+pkill xmrig
+
+------------------------------------------------------------
+
+STEP 7 — MONITORING AND SAFETY
+-----------------------------
+Check CPU temperature:
+
+vcgencmd measure_temp
+
+Recommended:
+- Keep temperature below ~70°C
+- If too hot, reduce threads:
+  --threads=2
+
+------------------------------------------------------------
+
+COMMON PROBLEMS AND FIXES
+------------------------
+Problem: XMRig keeps stopping
+Fix: Ensure --randomx-no-numa is included
+
+Problem: No output or logs
+Fix: Check xmrig.log
+
+Problem: High temperature
+Fix: Reduce thread count and improve cooling
+
+------------------------------------------------------------
+
+FINAL NOTES
+-----------
+This project exists to teach:
+- Linux internals
+- Memory behavior
+- Debugging real crashes
+- Running background services
+
+DO NOT commit wallet addresses to GitHub.
+
+Read logs. Experiment safely. Learn how the system behaves.
+
+============================================================
+END OF INSTRUCTIONS
+============================================================
