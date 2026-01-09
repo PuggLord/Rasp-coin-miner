@@ -1,0 +1,20 @@
+[Unit]
+Description=XMRig Miner Service
+After=network.target
+
+[Service]
+Type=simple
+# Load environment variables from the configuration file
+EnvironmentFile=/etc/xmrig.env
+
+# Run as root is often required for MSR mods, but for basic usage user is fine.
+# If huge pages/MSR are needed, run as root or configure capabilities.
+# Here we assume user 'pi' or similar, but the install script will handle user context if needed.
+# For this template, we will use dynamic arguments based on the environment file.
+ExecStart=/bin/bash -c "${XMRIG_BIN} -o ${POOL} -u ${WALLET} -p ${RIG_ID} -t ${THREADS} ${EXTRA_ARGS}"
+
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
